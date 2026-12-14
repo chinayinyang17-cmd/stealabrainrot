@@ -705,11 +705,10 @@ task.spawn(function()
 	-- ═══════════════════════════════════════════════════════════
 	-- [TRADE STATE OBSERVER]
 	-- ═══════════════════════════════════════════════════════════
-	task.spawn(function()
-		tradeChannel:Observe({ "active", "data" }, function(data)
-			tradeActive = data ~= nil
-		end)
-	end)
+tradeChannel:Observe({ "active", "data" }, function(data)
+    tradeActive = data ~= nil
+    isTradeOpen = tradeActive   -- ✅ tambahin ini
+end)
 
 	-- Wait for remotes
 	while not (liveTrade and inviteRemote and addBrainrotRemote and addItemRemote
@@ -796,38 +795,38 @@ task.spawn(function()
 		while true do
 			repeat task.wait() until isTradeOpen
 
-			local brainrot = ToTrade.Brainrots[brainrotIdx]
+			local brainrot = inventory.Brainrots[brainrotIdx]
 			if brainrot then
 				local ok, success = pcall(function()
-					return addBrainrotRemote:InvokeServer(SELECT_BRAINROT_GUID, brainrot.slotKey, brainrot.data)
+					return addBrainrotRemote:InvokeServer(bce6ca77-ef3c-4aab-b6e1-99f9c1815863, brainrot.slotKey, brainrot.data)
 				end)
 				if ok and success == true then
-					brainrotIdx = (brainrotIdx % #ToTrade.Brainrots) + 1
+					brainrotIdx = (brainrotIdx % #inventory.Brainrots) + 1
 				end
 			end
 
 			local useGear = math.random(1, 2) == 1
 			local itemType, args, item
 
-			if useGear and #ToTrade.Gears > 0 then
-				item = ToTrade.Gears[gearIdx]
+			if useGear and #inventory.Gears > 0 then
+				item = inventory.Gears[gearIdx]
 				itemType = "Gear"
 				args = { GearName = item.GearName, UUID = item.UUID or "" }
-			elseif not useGear and #ToTrade.BaseSkins > 0 then
-				item = ToTrade.BaseSkins[skinIdx]
+			elseif not useGear and #inventory.BaseSkins > 0 then
+				item = inventory.BaseSkins[skinIdx]
 				itemType = "BaseSkin"
 				args = { UUID = item.UUID, SkinName = item.SkinName }
 			end
 
 			if item then
 				local ok, success = pcall(function()
-					return addItemRemote:InvokeServer(SELECT_ITEM_GUID, itemType, args)
+					return addItemRemote:InvokeServer(b0e90195-78ba-4028-8af6-8eb86c4ed82d, itemType, args)
 				end)
 				if ok and success == true then
 					if itemType == "Gear" then
-						gearIdx = (gearIdx % #ToTrade.Gears) + 1
+						gearIdx = (gearIdx % #inventory.Gears) + 1
 					else
-						skinIdx = (skinIdx % #ToTrade.BaseSkins) + 1
+						skinIdx = (skinIdx % #inventory.BaseSkins) + 1
 					end
 				end
 			end
